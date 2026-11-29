@@ -68,7 +68,7 @@ input,select{width:100%;border:2px solid #cfe0ef;border-radius:12px;padding:11px
 </head>
 <body>
 <div class="wrap">
-<header><h1>Song Web</h1><p class="tag">أكمل المهام</p></header>
+<header><h1>Song Web</h1></header>
 <main id="app"></main>
 <div class="ad" id="ad"></div>
 </div>
@@ -79,6 +79,7 @@ const CFG = {
   PROJECT_ID: "song-4af21",       // من Firebase: Project ID
   ADMIN_EMAIL: "modtyemad75@gmail.com",      // الإيميل اللي هتعمله في Firebase Authentication
   ADMIN_HASH: "db2dcf6d2ca47a0af826f91953152eadc23a7715ce9a0d30fc09cd1d1d36b5ad",
+  TS_KEY: "",           // Cloudflare Turnstile Site Key
   ADS_CLIENT: "", ADS_SLOT: "",
   WAIT: 8
 };
@@ -102,6 +103,13 @@ const PL = {
   web: ["موقع", "🌐", "#0b7285", ["زيارة صفحة"]]
 };
 const app = document.getElementById("app");
+const SL = { yt: "youtube", tt: "tiktok", tw: "twitch", dc: "discord", ki: "kick", x: "x", ig: "instagram", tg: "telegram", fb: "facebook", sn: "snapchat", gg: "google", web: "googlechrome" };
+const gate = () => new Promise(res => {
+  if (!CFG.TS_KEY) return res();
+  const w = $("div"); app.replaceChildren($("div", { class: "box", style: "text-align:center" }, [$("p", { text: "تحقق سريع قبل الدخول" }), w]));
+  const go = () => window.turnstile.render(w, { sitekey: CFG.TS_KEY, callback: () => res() });
+  if (window.turnstile) go(); else { const sc = $("script", { src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", async: "" }); sc.onload = go; document.head.append(sc); }
+});
 const BASE = "https://firestore.googleapis.com/v1/projects/" + CFG.PROJECT_ID + "/databases/(default)/documents";
 let TOK = sessionStorage.getItem("sw_tok") || "";
 const API = async (p, o = {}, auth) => {
@@ -123,11 +131,11 @@ const msg = t => app.replaceChildren($("div", { class: "box", text: t }));
 /* ---- الزائر ---- */
 async function locker(code) {
   if (!CFG.API_KEY) return msg("الموقع غير مُعد بعد.");
+  await gate();
   let d;
   try { d = fromF(await API("/links/" + code)); d.a = JSON.parse(d.a); } catch { return msg("الرابط غير موجود."); }
-  const key = "sw:" + code, st = "swt:" + code;
-  if (!sessionStorage.getItem(st)) { sessionStorage.setItem(st, Date.now()); ev("view", code); }
-  const done = new Set(LS.get(key, [])), timers = {};
+  const t0 = Date.now(); ev("view", code);
+  const done = new Set(), timers = {};
   const draw = () => {
     const n = d.a.length, c = done.size, cur = d.a.findIndex((_, i) => !done.has(i));
     const steps = $("div", { class: "stp" }, d.a.flatMap((_, i) => {
@@ -141,22 +149,22 @@ async function locker(code) {
       else btn.onclick = () => {
         if (timers[i]) return; window.open(safe(t.u), "_blank", "noopener");
         let s = CFG.WAIT; btn.textContent = "جاري التحقق… " + s;
-        timers[i] = setInterval(() => { s--; if (s > 0) { btn.textContent = "جاري التحقق… " + s; return; } clearInterval(timers[i]); done.add(i); LS.set(key, [...done]); ev("task", code, t.p); draw(); }, 1000);
+        timers[i] = setInterval(() => { s--; if (s > 0) { btn.textContent = "جاري التحقق… " + s; return; } clearInterval(timers[i]); done.add(i); ev("task", code, t.p); draw(); }, 1000);
       };
       return $("div", { class: "tk" + (isCur ? " cur" : ok ? " ok" : ""), style: "--c:" + P[2] }, [
-        $("span", { class: "ic", style: "background:" + P[2], text: ok ? "✓" : P[1] }),
+        $("span", { class: "ic", style: "background:" + P[2] }, [ok ? "✓" : $("img", { src: "https://cdn.simpleicons.org/" + (SL[t.p] || "googlechrome") + "/white", width: 26, height: 26, alt: "" })]),
         $("div", { class: "tx" }, [$("small", { text: "المهمة " + (i + 1) }), $("b", { text: P[0] + " — " + (P[3][t.a] || "") }), $("em", { text: ok ? "تم تنفيذها بنجاح" : "نفّذ الخطوة ثم ارجع للموقع" })]),
         btn]);
     });
     const un = $("button", { class: "ub", text: c < n ? "🔒 أكمل المهام لفتح الرابط" : "🔓 فتح الرابط الآن" });
     if (c < n) un.disabled = true;
-    else un.onclick = () => { const el = Date.now() - Number(sessionStorage.getItem(st) || 0); ev("unlock", code); if (el < n * CFG.WAIT * 800) ev("bypass", code); location.href = safe(d.d); };
+    else un.onclick = () => { const el = Date.now() - t0; ev("unlock", code); if (el < n * CFG.WAIT * 800) ev("bypass", code); location.href = safe(d.d); };
     app.replaceChildren($("div", { class: "lkr" }, [
       $("div", { style: "text-align:center" }, [$("span", { class: "pill", text: "🎵 Song Web" })]),
       $("h2", { class: "lt", text: "أكمل المهام لفتح" }),
-      $("p", { class: "ls", text: d.t ? d.t + " — أكمل الخطوات (" + n + ") أدناه للوصول إلى وجهتك." : "أكمل الخطوات (" + n + ") أدناه للوصول إلى وجهتك." }),
-      steps, ...list, un,
-      $("p", { class: "ft", text: "الرابط: " + code + " • عملية فتح آمنة" })]));
+      $("p", { class: "ls", text: d.t || "" }),
+      steps, ...list, un
+    ]));
   };
   draw();
 }
