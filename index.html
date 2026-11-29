@@ -1,1124 +1,249 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ahmed x Rico</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        html, body {
-            min-height: 100vh;
-            width: 100%;
-            overflow-x: hidden;
-            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-            background: linear-gradient(180deg, #ffe6f1 0%, #ffc2dc 52%, #f783b0 88%, #360b1f 100%);
-            color: #6b1438;
-            user-select: none;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        /* Pastel Pink Gingham Grid Background */
-        .pink-gingham-bg {
-            background-color: #ffd6e8;
-            background-image:
-                linear-gradient(90deg, rgba(255, 255, 255, 0.28) 50%, transparent 50%),
-                linear-gradient(rgba(255, 255, 255, 0.28) 50%, transparent 50%),
-                linear-gradient(180deg, #ffe6f1 0%, #ffc2dc 52%, #f783b0 88%, #360b1f 100%);
-            background-size: 36px 36px, 36px 36px, 100% 100%;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* Decorative Layers NEVER block touches or clicks */
-        .decorative-layer {
-            pointer-events: none !important;
-        }
-
-        /* Top HUD Bar */
-        .top-hud {
-            position: fixed;
-            top: 12px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 90;
-            width: calc(100% - 24px);
-            max-width: 390px;
-            background: rgba(255, 251, 253, 0.97);
-            border: 2.5px solid #f06595;
-            border-radius: 20px;
-            box-shadow: 0 4px 0 #d62869, 0 10px 24px rgba(173, 24, 82, 0.2);
-            padding: 8px 14px;
-            pointer-events: auto;
-        }
-
-        .hud-audio-row {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .now-playing-label {
-            font-size: 12px;
-            font-weight: 800;
-            color: #b81452;
-            text-align: center;
-            letter-spacing: 0.3px;
-        }
-
-        .icon-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            border: 1.5px solid #f59bb9;
-            background: #ffe6f0;
-            color: #b81452;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            cursor: pointer;
-        }
-
-        .icon-btn:active {
-            transform: scale(0.93);
-        }
-
-        /* Custom Sliders */
-        input[type="range"].pink-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            flex: 1;
-            height: 8px;
-            background: #ffd1e3;
-            border-radius: 999px;
-            outline: none;
-            cursor: pointer;
-        }
-
-        input[type="range"].pink-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: linear-gradient(180deg, #ff4d8d 0%, #d62869 100%);
-            border: 2.5px solid #ffffff;
-            box-shadow: 0 2px 6px rgba(168, 16, 72, 0.45);
-        }
-
-        input[type="range"].pink-slider::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: linear-gradient(180deg, #ff4d8d 0%, #d62869 100%);
-            border: 2.5px solid #ffffff;
-            box-shadow: 0 2px 6px rgba(168, 16, 72, 0.45);
-        }
-
-        .hud-label-title {
-            font-size: 13px;
-            font-weight: 800;
-            color: #9e194d;
-            white-space: nowrap;
-        }
-
-        .hud-label-val {
-            font-size: 13px;
-            font-weight: 800;
-            color: #d62869;
-            min-width: 44px;
-            text-align: center;
-        }
-
-        /* Screen Containers */
-        .screen-wrap {
-            position: relative;
-            z-index: 30;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 96px 16px 100px 16px;
-            width: 100%;
-        }
-
-        .interactive-card {
-            position: relative;
-            z-index: 40;
-            width: 100%;
-            max-width: 410px;
-            background: rgba(255, 251, 253, 0.97);
-            border: 3px solid #e8437f;
-            border-radius: 28px;
-            padding: 28px 22px;
-            text-align: center;
-            box-shadow:
-                0 6px 0 #d62869,
-                0 16px 36px rgba(173, 24, 82, 0.24),
-                inset 0 0 0 4px #ffe8f1;
-            animation: cardPopIn 0.35s ease-out;
-        }
-
-        @keyframes cardPopIn {
-            0% { opacity: 0; transform: translateY(14px) scale(0.97); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        .char-frame {
-            width: 96px;
-            height: 96px;
-            margin: 0 auto 18px auto;
-            border-radius: 22px;
-            background: #fff0f6;
-            border: 2.5px solid #f472b6;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: inset 0 2px 8px rgba(232, 67, 127, 0.14);
-        }
-
-        .char-frame-wide {
-            width: 136px;
-            height: 92px;
-        }
-
-        .couple-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 22px;
-            margin-bottom: 16px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.94);
-            border: 2px solid #f472b6;
-            font-family: "Courier New", Courier, monospace;
-            font-size: 20px;
-            font-weight: 900;
-            color: #c9185b;
-            letter-spacing: 0.5px;
-        }
-
-        .big-heading {
-            font-size: 30px;
-            font-weight: 900;
-            color: #b81452;
-            margin-bottom: 24px;
-            line-height: 1.35;
-        }
-
-        /* Buttons */
-        button {
-            cursor: pointer;
-            touch-action: manipulation;
-            font-family: inherit;
-        }
-
-        .btn-primary {
-            width: 100%;
-            padding: 15px 22px;
-            background: linear-gradient(180deg, #ff4d8d 0%, #e02469 100%);
-            color: #ffffff;
-            border: 2.5px solid #a81048;
-            border-radius: 18px;
-            font-size: 22px;
-            font-weight: 900;
-            box-shadow: 0 5px 0 #a81048, 0 8px 18px rgba(224, 36, 105, 0.3);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .btn-primary:active {
-            transform: translateY(3px);
-            box-shadow: 0 2px 0 #a81048;
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-        }
-
-        .btn-option {
-            width: 100%;
-            padding: 14px 18px;
-            background: #fff5f9;
-            color: #9e194d;
-            border: 2.5px solid #f06595;
-            border-radius: 16px;
-            font-size: 20px;
-            font-weight: 800;
-            box-shadow: 0 4px 0 #e64980;
-            transition: transform 0.15s ease, background-color 0.15s ease;
-        }
-
-        .btn-option:hover {
-            background: #ffe3ee;
-        }
-
-        .btn-option:active {
-            transform: translateY(2px);
-            box-shadow: 0 2px 0 #e64980;
-        }
-
-        .btn-option.selected {
-            background: linear-gradient(180deg, #ff4d8d 0%, #e02469 100%);
-            color: #ffffff;
-            border-color: #a81048;
-            box-shadow: 0 4px 0 #a81048;
-        }
-
-        .btn-no {
-            padding: 13px 24px;
-            background: #fff0f5;
-            color: #b5456e;
-            border: 2px solid #f59bb9;
-            border-radius: 16px;
-            font-size: 19px;
-            font-weight: 800;
-            box-shadow: 0 4px 0 #e57a9e;
-            transition: transform 0.2s ease, opacity 0.2s ease;
-        }
-
-        .stack-col {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            width: 100%;
-        }
-
-        .yesno-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            min-height: 64px;
-            position: relative;
-        }
-
-        .date-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .date-grid .span-2 {
-            grid-column: span 2;
-        }
-
-        .summary-pill {
-            margin-bottom: 22px;
-            padding: 12px 16px;
-            border-radius: 16px;
-            background: #fff0f6;
-            border: 2px solid #f59bb9;
-            font-size: 18px;
-            font-weight: 800;
-            color: #9e194d;
-        }
-
-        .final-actions {
-            display: flex;
-            gap: 10px;
-            width: 100%;
-        }
-
-        /* Fullscreen Pink Kiss Transition */
-        #kiss-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 120;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-            opacity: 0;
-            background: radial-gradient(circle at center, #ffc2d9 0%, #ff66a1 48%, #e02469 100%);
-            transition: opacity 0.35s ease;
-        }
-
-        #kiss-overlay.active {
-            opacity: 1;
-        }
-
-        #kiss-text {
-            font-size: 42px;
-            font-weight: 900;
-            color: #ffffff;
-            text-shadow: 0 4px 0 #b81452, 0 0 28px rgba(255, 255, 255, 0.95);
-            transform: scale(0.15);
-            white-space: nowrap;
-            transition: transform 1.65s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        #kiss-overlay.active #kiss-text {
-            transform: scale(1.75);
-        }
-
-        @media (min-width: 640px) {
-            #kiss-overlay.active #kiss-text {
-                transform: scale(2.8);
-            }
-        }
-
-        /* Top Lights & Bottom Glowing Flowers */
-        .top-lights {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 130px;
-            z-index: 10;
-            overflow: hidden;
-        }
-
-        .glow-garden {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 195px;
-            z-index: 10;
-            overflow: hidden;
-            transition: transform 0.8s ease;
-        }
-
-        .glow-garden.bloom-big {
-            transform: scaleY(1.15) translateY(-6px);
-        }
-
-        .flower-sway {
-            transform-origin: bottom center;
-            animation: swayFlower 4s infinite alternate ease-in-out;
-        }
-
-        .flower-sway-slow {
-            transform-origin: bottom center;
-            animation: swayFlower 5.4s infinite alternate-reverse ease-in-out;
-        }
-
-        @keyframes swayFlower {
-            0% { transform: rotate(-3.5deg); }
-            100% { transform: rotate(3.5deg); }
-        }
-
-        .glowing-blossom {
-            filter: drop-shadow(0 0 9px #ffffff) drop-shadow(0 0 20px #ff85b3);
-        }
-
-        .cute-idle {
-            animation: cuteBounce 2.3s infinite ease-in-out;
-        }
-
-        @keyframes cuteBounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-5px); }
-        }
-
-        /* Floating Light Particles & Heart Bursts */
-        .glow-pollen {
-            position: fixed;
-            bottom: 25px;
-            border-radius: 50%;
-            background: radial-gradient(circle, #ffffff 20%, #ffc2dd 70%, transparent 100%);
-            z-index: 12;
-            animation: risePollen linear forwards;
-        }
-
-        @keyframes risePollen {
-            0% { transform: translateY(0) translateX(0) scale(0.5); opacity: 0; }
-            25% { opacity: 0.95; }
-            100% { transform: translateY(-44vh) translateX(var(--drift)) scale(1.05); opacity: 0; }
-        }
-
-        .burst-heart {
-            position: fixed;
-            z-index: 85;
-            animation: floatHeart 1.7s ease-out forwards;
-        }
-
-        @keyframes floatHeart {
-            0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
-            100% { transform: translate(calc(-50% + var(--bx)), calc(-50% - 155px)) scale(1.25); opacity: 0; }
-        }
-
-        /* Footer */
-        footer {
-            position: relative;
-            z-index: 30;
-            width: 100%;
-            padding: 12px 0;
-            text-align: center;
-        }
-
-        .footer-badge {
-            display: inline-block;
-            padding: 5px 18px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.88);
-            border: 1.5px solid #f472b6;
-            font-size: 14px;
-            font-weight: 800;
-            color: #9e194d;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Song Web</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎵%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#78b4ea,#a8d2f4) fixed;color:#10202e;font-family:Tajawal,system-ui,sans-serif;line-height:1.6;font-size:16px}
+.wrap{max-width:620px;margin:0 auto;padding:12px 14px 60px}
+header{text-align:center;padding:22px 0 6px}
+h1{margin:0;font-size:38px;font-weight:800;direction:ltr;color:#0b1b2b}
+.tag{margin:0;font-size:17px;color:#14384f}
+h2{font-size:19px;margin:0 0 10px}
+.box{background:#fff;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 4px 14px rgba(11,27,43,.18)}
+.btn{display:block;width:100%;background:#0b1b2b;color:#fff;border:0;border-radius:12px;padding:13px 14px;font:700 17px Tajawal,sans-serif;text-align:center;cursor:pointer;margin:8px 0;text-decoration:none}
+.btn.w{background:#e7f1fb;color:#0b1b2b}
+.btn.g{background:#16a34a}
+.btn.r{background:#dc2626}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.pb{display:flex;align-items:center;gap:10px;color:#fff;text-align:right;justify-content:flex-start;border-bottom:4px solid rgba(0,0,0,.25)}
+.pb.done{background:#e8f7ee!important;color:#166534;border-bottom-color:#16a34a}
+.pb small{display:block;font-weight:400;font-size:13px;opacity:.9}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{margin:0}
+input,select{width:100%;border:2px solid #cfe0ef;border-radius:12px;padding:11px;font:16px Tajawal,sans-serif;background:#f7fbff;color:#10202e;margin:6px 0}
+.sm{width:auto;padding:9px 14px;font-size:15px}
+.bar{height:14px;border-radius:8px;background:#dbe9f6;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:#16a34a}
+.tabs{display:flex;gap:6px;margin-top:8px}
+.tabs .btn{margin:0;padding:11px 6px;font-size:15px}
+.note{font-size:14px;color:#4a6072}
+.item{border-top:1px solid #e1ecf6;padding:10px 0}
+.item:first-child{border-top:0}
+.url{direction:ltr;text-align:left;word-break:break-all;font-size:13px;color:#2563eb}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st{background:#fff;border-radius:16px;padding:12px;box-shadow:0 3px 10px rgba(11,27,43,.15);border-top:5px solid var(--c)}
+.st b{display:block;font-size:26px;line-height:1.2}
+.st span{font-size:14px;color:#4a6072}
+.lkr{background:linear-gradient(160deg,#0b1b33,#14233f 60%,#1b1f4a);color:#fff;border-radius:24px;padding:18px 14px;margin:14px 0;box-shadow:0 10px 28px rgba(11,27,43,.35)}
+.pill{display:inline-block;border:1px solid #f5c542;color:#f5c542;border-radius:20px;padding:4px 16px;font-size:14px}
+.lt{text-align:center;font-size:28px;margin:14px 0 4px;color:#fff}
+.ls{text-align:center;color:#7dd3fc;margin:0 0 16px;font-size:15px}
+.stp{display:flex;align-items:center;margin:0 4px 16px;direction:rtl}
+.dot{flex:none;width:34px;height:34px;border-radius:50%;background:#0b1424;border:2px solid #2a3a57;color:#9fb0c8;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.dot.cur{background:#2563eb;border-color:#60a5fa;color:#fff}
+.dot.ok{background:#16a34a;border-color:#4ade80;color:#fff}
+.ln{flex:1;height:3px;background:#2a3a57;margin:0 3px}
+.ln.ok{background:#16a34a}
+.tk{display:flex;align-items:center;gap:10px;background:#101c33;border:1.5px solid #243552;border-radius:18px;padding:12px;margin:10px 0}
+.tk.cur{border-color:var(--c);box-shadow:0 0 0 3px rgba(255,255,255,.07),0 6px 18px rgba(0,0,0,.35);background:#15243f}
+.tk.ok{border-color:#1f6f43;background:#0f2a24}
+.ic{flex:none;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff}
+.tx{flex:1;min-width:0}
+.tx small{display:block;color:#f5c542;font-size:12px}
+.tx b{display:block;font-size:16px;line-height:1.3;color:#fff}
+.tx em{display:block;font-style:normal;color:#8fa3bf;font-size:13px;margin-top:2px}
+.tb{flex:none;border:0;border-radius:12px;padding:11px 12px;font:700 14px Tajawal,sans-serif;color:#fff;cursor:pointer;min-width:96px}
+.tb.lock{background:#33425e;color:#b6c3d8;cursor:not-allowed}
+.tb.ok{background:#14532d;color:#bbf7d0}
+.ub{display:block;width:100%;border:0;border-radius:14px;padding:15px;margin-top:14px;font:800 18px Tajawal,sans-serif;background:#f5c542;color:#1a1a1a;cursor:pointer}
+.ub[disabled]{background:#33425e;color:#b6c3d8;cursor:not-allowed}
+.ft{text-align:center;color:#8fa3bf;font-size:12px;margin:12px 0 0;direction:rtl}
+.ad{min-height:90px;margin:14px 0;text-align:center}
+</style>
 </head>
-<body class="pink-gingham-bg">
-
-    <!-- DECORATIVE TOP FAIRY LIGHTS -->
-    <div class="top-lights decorative-layer" aria-hidden="true">
-        <svg width="100%" height="100%" viewBox="0 0 1200 130" preserveAspectRatio="none" fill="none">
-            <path d="M-20 10 Q 300 92 600 22 Q 900 92 1220 10" stroke="#f06595" stroke-width="2.2" stroke-dasharray="6 5"/>
-            <circle cx="150" cy="46" r="5" fill="#fff0f6" stroke="#ff2a7a" stroke-width="2"/>
-            <circle cx="300" cy="50" r="6" fill="#ffffff" stroke="#ff2a7a" stroke-width="2"/>
-            <circle cx="450" cy="40" r="5" fill="#fff0f6" stroke="#ff2a7a" stroke-width="2"/>
-            <circle cx="750" cy="40" r="5" fill="#fff0f6" stroke="#ff2a7a" stroke-width="2"/>
-            <circle cx="900" cy="50" r="6" fill="#ffffff" stroke="#ff2a7a" stroke-width="2"/>
-            <circle cx="1050" cy="46" r="5" fill="#fff0f6" stroke="#ff2a7a" stroke-width="2"/>
-        </svg>
-    </div>
-
-    <!-- STEP 2: GIFT BOX SCREEN -->
-    <section id="gift-screen" class="screen-wrap">
-        <div class="interactive-card">
-            <div class="couple-badge" dir="ltr">Ahmed x Rico</div>
-
-            <div class="char-frame">
-                <svg class="cute-idle" width="76" height="76" viewBox="0 0 100 100" fill="none">
-                    <path d="M24 42 L20 18 L40 30 Z" fill="#ffffff" stroke="#802046" stroke-width="3" stroke-linejoin="round"/>
-                    <path d="M76 42 L80 18 L60 30 Z" fill="#ffffff" stroke="#802046" stroke-width="3" stroke-linejoin="round"/>
-                    <rect x="20" y="28" width="60" height="48" rx="22" fill="#ffffff" stroke="#802046" stroke-width="3"/>
-                    <circle cx="37" cy="50" r="4" fill="#4a1228"/>
-                    <circle cx="63" cy="50" r="4" fill="#4a1228"/>
-                    <circle cx="38.5" cy="48.5" r="1.3" fill="#ffffff"/>
-                    <circle cx="64.5" cy="48.5" r="1.3" fill="#ffffff"/>
-                    <ellipse cx="30" cy="57" rx="5" ry="2.8" fill="#ff85b3"/>
-                    <ellipse cx="70" cy="57" rx="5" ry="2.8" fill="#ff85b3"/>
-                    <path d="M45 57 Q47.5 60 50 57 Q52.5 60 55 57" stroke="#802046" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-            </div>
-
-            <h1 class="big-heading">افتح الهدية</h1>
-
-            <button type="button" id="open-gift-btn" class="btn-primary">
-                <span aria-hidden="true" style="font-size: 26px; line-height: 1;">&#127873;</span>
-                <span>افتح الهدية</span>
-            </button>
-        </div>
-    </section>
-
-    <!-- STEP 3: FULLSCREEN PINK KISS TRANSITION -->
-    <div id="kiss-overlay" class="decorative-layer">
-        <div id="kiss-text">امواااااااااااااااح</div>
-    </div>
-
-    <!-- STEP 4 & 5: INTERACTIVE QUESTIONS & FINAL KEEPSAKE CARD -->
-    <section id="questions-screen" class="screen-wrap hidden">
-        <div class="couple-badge" dir="ltr">
-            <span>Ahmed x Rico</span>
-            <svg width="18" height="18" viewBox="0 0 16 16" fill="#ff2a7a">
-                <path d="M2 5h2V3h3v2h2V3h3v2h2v4h-2v2h-2v2H9v2H7v-2H5v-2H3V9H2V5z"/>
-            </svg>
-        </div>
-
-        <!-- Question Card -->
-        <div id="question-card" class="interactive-card">
-            <div id="character-box" class="char-frame"></div>
-            <h2 id="question-title" class="big-heading"></h2>
-            <div id="options-container"></div>
-        </div>
-
-        <!-- Final Keepsake Card -->
-        <div id="final-card" class="interactive-card hidden">
-            <div class="char-frame char-frame-wide">
-                <svg class="cute-idle" width="118" height="74" viewBox="0 0 140 85" fill="none">
-                    <path d="M22 36 L19 18 L34 27 Z" fill="#fff" stroke="#802046" stroke-width="2.5" stroke-linejoin="round"/>
-                    <path d="M56 36 L59 18 L44 27 Z" fill="#fff" stroke="#802046" stroke-width="2.5" stroke-linejoin="round"/>
-                    <rect x="18" y="26" width="42" height="36" rx="16" fill="#fff" stroke="#802046" stroke-width="2.5"/>
-                    <path d="M29 43 Q32 39 35 43" stroke="#4a1228" stroke-width="2.3" stroke-linecap="round"/>
-                    <path d="M43 43 Q46 39 49 43" stroke="#4a1228" stroke-width="2.3" stroke-linecap="round"/>
-                    <ellipse cx="26" cy="48" rx="3.5" ry="2" fill="#ff85b3"/>
-                    <ellipse cx="52" cy="48" rx="3.5" ry="2" fill="#ff85b3"/>
-                    <path d="M36 49 Q39 52 42 49" stroke="#802046" stroke-width="2" stroke-linecap="round"/>
-
-                    <path d="M84 36 L81 18 L96 27 Z" fill="#fff5f9" stroke="#802046" stroke-width="2.5" stroke-linejoin="round"/>
-                    <path d="M118 36 L121 18 L106 27 Z" fill="#fff5f9" stroke="#802046" stroke-width="2.5" stroke-linejoin="round"/>
-                    <rect x="80" y="26" width="42" height="36" rx="16" fill="#fff5f9" stroke="#802046" stroke-width="2.5"/>
-                    <path d="M91 43 Q94 39 97 43" stroke="#4a1228" stroke-width="2.3" stroke-linecap="round"/>
-                    <path d="M105 43 Q108 39 111 43" stroke="#4a1228" stroke-width="2.3" stroke-linecap="round"/>
-                    <ellipse cx="88" cy="48" rx="3.5" ry="2" fill="#ff85b3"/>
-                    <ellipse cx="114" cy="48" rx="3.5" ry="2" fill="#ff85b3"/>
-                    <path d="M98 49 Q101 52 104 49" stroke="#802046" stroke-width="2" stroke-linecap="round"/>
-
-                    <path d="M70 16 C67 11, 59 13, 59 19 C59 24, 70 31, 70 31 C70 31, 81 24, 81 19 C81 13, 73 11, 70 16 Z" fill="#ff2a7a"/>
-                </svg>
-            </div>
-
-            <div class="couple-badge" dir="ltr">Ahmed x Rico</div>
-            <h2 class="big-heading" style="margin-bottom: 14px;">انت اجمل حاجة حصلتلي</h2>
-
-            <div class="final-actions">
-                <button type="button" id="send-kiss-btn" class="btn-primary" style="flex: 2;">ابعت بوسة</button>
-                <button type="button" id="restart-btn" class="btn-option" style="flex: 1;">إعادة</button>
-            </div>
-        </div>
-    </section>
-
-    <!-- DECORATIVE GLOWING FLOWERS AT BOTTOM -->
-    <div id="glow-garden" class="glow-garden decorative-layer" aria-hidden="true">
-        <svg width="100%" height="100%" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" fill="none">
-            <defs>
-                <radialGradient id="petalPink" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#ffffff"/>
-                    <stop offset="55%" stop-color="#ffd6e8"/>
-                    <stop offset="100%" stop-color="#ff66a3"/>
-                </radialGradient>
-                <radialGradient id="petalWhite" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#ffffff"/>
-                    <stop offset="70%" stop-color="#fff0f7"/>
-                    <stop offset="100%" stop-color="#ff9ec5"/>
-                </radialGradient>
-                <linearGradient id="stemGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#99f6e4"/>
-                    <stop offset="50%" stop-color="#2dd4bf"/>
-                    <stop offset="100%" stop-color="#0f766e"/>
-                </linearGradient>
-            </defs>
-
-            <ellipse cx="600" cy="225" rx="760" ry="65" fill="#2b0918" opacity="0.72"/>
-
-            <g class="flower-sway">
-                <path d="M190 220 Q 175 155 155 115" stroke="url(#stemGrad)" stroke-width="3.5" stroke-linecap="round"/>
-                <path d="M210 220 Q 210 140 212 85" stroke="url(#stemGrad)" stroke-width="4" stroke-linecap="round"/>
-                <path d="M230 220 Q 245 155 268 112" stroke="url(#stemGrad)" stroke-width="3.5" stroke-linecap="round"/>
-                <g class="glowing-blossom" transform="translate(155, 112)">
-                    <ellipse cx="-12" cy="-4" rx="13" ry="8" transform="rotate(-25 -12 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="12" cy="-4" rx="13" ry="8" transform="rotate(25 12 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="0" cy="-10" rx="10" ry="12" fill="url(#petalPink)"/>
-                    <circle cx="0" cy="-3" r="4.5" fill="#fffbeb"/>
-                </g>
-                <g class="glowing-blossom" transform="translate(212, 82)">
-                    <ellipse cx="-15" cy="-4" rx="16" ry="9" transform="rotate(-25 -15 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="15" cy="-4" rx="16" ry="9" transform="rotate(25 15 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="0" cy="-12" rx="12" ry="14" fill="url(#petalPink)"/>
-                    <circle cx="0" cy="-4" r="5" fill="#fffbeb"/>
-                </g>
-                <g class="glowing-blossom" transform="translate(268, 110)">
-                    <ellipse cx="-12" cy="-4" rx="13" ry="8" transform="rotate(-25 -12 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="12" cy="-4" rx="13" ry="8" transform="rotate(25 12 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="0" cy="-10" rx="10" ry="12" fill="url(#petalPink)"/>
-                    <circle cx="0" cy="-3" r="4.5" fill="#fffbeb"/>
-                </g>
-            </g>
-
-            <g class="flower-sway-slow">
-                <path d="M565 220 Q 555 170 545 138" stroke="url(#stemGrad)" stroke-width="3" stroke-linecap="round"/>
-                <path d="M625 220 Q 635 165 648 130" stroke="url(#stemGrad)" stroke-width="3" stroke-linecap="round"/>
-                <g class="glowing-blossom" transform="translate(545, 135)">
-                    <ellipse cx="-10" cy="-3" rx="11" ry="7" transform="rotate(-25 -10 -3)" fill="url(#petalPink)"/>
-                    <ellipse cx="10" cy="-3" rx="11" ry="7" transform="rotate(25 10 -3)" fill="url(#petalPink)"/>
-                    <ellipse cx="0" cy="-8" rx="8" ry="10" fill="url(#petalWhite)"/>
-                    <circle cx="0" cy="-2" r="3.5" fill="#fffbeb"/>
-                </g>
-                <g class="glowing-blossom" transform="translate(648, 128)">
-                    <ellipse cx="-11" cy="-3" rx="12" ry="7.5" transform="rotate(-25 -11 -3)" fill="url(#petalWhite)"/>
-                    <ellipse cx="11" cy="-3" rx="12" ry="7.5" transform="rotate(25 11 -3)" fill="url(#petalWhite)"/>
-                    <ellipse cx="0" cy="-9" rx="9" ry="11" fill="url(#petalPink)"/>
-                    <circle cx="0" cy="-2" r="4" fill="#fffbeb"/>
-                </g>
-            </g>
-
-            <g class="flower-sway">
-                <path d="M930 220 Q 915 155 895 112" stroke="url(#stemGrad)" stroke-width="3.5" stroke-linecap="round"/>
-                <path d="M955 220 Q 955 138 958 80" stroke="url(#stemGrad)" stroke-width="4" stroke-linecap="round"/>
-                <path d="M980 220 Q 995 155 1015 115" stroke="url(#stemGrad)" stroke-width="3.5" stroke-linecap="round"/>
-                <g class="glowing-blossom" transform="translate(895, 110)">
-                    <ellipse cx="-12" cy="-4" rx="13" ry="8" transform="rotate(-25 -12 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="12" cy="-4" rx="13" ry="8" transform="rotate(25 12 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="0" cy="-10" rx="10" ry="12" fill="url(#petalPink)"/>
-                    <circle cx="0" cy="-3" r="4.5" fill="#fffbeb"/>
-                </g>
-                <g class="glowing-blossom" transform="translate(958, 78)">
-                    <ellipse cx="-15" cy="-4" rx="16" ry="9" transform="rotate(-25 -15 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="15" cy="-4" rx="16" ry="9" transform="rotate(25 15 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="0" cy="-12" rx="12" ry="14" fill="url(#petalPink)"/>
-                    <circle cx="0" cy="-4" r="5" fill="#fffbeb"/>
-                </g>
-                <g class="glowing-blossom" transform="translate(1015, 112)">
-                    <ellipse cx="-12" cy="-4" rx="13" ry="8" transform="rotate(-25 -12 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="12" cy="-4" rx="13" ry="8" transform="rotate(25 12 -4)" fill="url(#petalWhite)"/>
-                    <ellipse cx="0" cy="-10" rx="10" ry="12" fill="url(#petalPink)"/>
-                    <circle cx="0" cy="-3" r="4.5" fill="#fffbeb"/>
-                </g>
-            </g>
-        </svg>
-    </div>
-
-    <footer>
-        <span class="footer-badge" dir="ltr">By ahmed</span>
-    </footer>
-
-    <script>
-        (function () {
-            "use strict";
-
-            // =================================================================
-            // 2. LOVE ME NOT WEB AUDIO SYNTHESIZER (AUTOPLAY ON FIRST INTERACTION)
-            // =================================================================
-            var loveMeNotTrack = {
-                bpm: 100,
-                chords: [
-                    [246.94, 293.66, 369.99, 440.00],
-                    [164.81, 196.00, 246.94, 293.66],
-                    [185.00, 220.00, 277.18, 329.63],
-                    [196.00, 246.94, 293.66, 369.99]
-                ],
-                bass: [123.47, 82.41, 92.50, 98.00],
-                melody: [
-                    369.99, 0, 440.00, 493.88, 0, 440.00, 369.99, 0, 329.63, 0, 369.99, 0, 293.66, 0, 0, 0,
-                    329.63, 0, 369.99, 440.00, 0, 369.99, 329.63, 0, 293.66, 0, 246.94, 0, 0, 0, 0, 0
-                ],
-                wave: "triangle"
-            };
-
-            var audioCtx = null;
-            var masterGain = null;
-            var musicTimer = null;
-            var stepIndex = 0;
-            var isPlaying = false;
-            var autoStarted = false;
-            var isMuted = false;
-            var volumeLevel = 0.35;
-
-            function initAudio() {
-                try {
-                    if (!audioCtx) {
-                        var AC = window.AudioContext || window.webkitAudioContext;
-                        if (!AC) return false;
-                        audioCtx = new AC();
-                        masterGain = audioCtx.createGain();
-                        masterGain.gain.value = isMuted ? 0 : volumeLevel * 0.42;
-                        masterGain.connect(audioCtx.destination);
-                    }
-                    if (audioCtx.state === "suspended") {
-                        audioCtx.resume();
-                    }
-                    return true;
-                } catch (e) {
-                    return false;
-                }
-            }
-
-            function updatePlayIcons() {
-                var p1 = document.getElementById("icon-pause");
-                var p2 = document.getElementById("icon-play");
-                if (!p1 || !p2) return;
-                if (isPlaying) {
-                    p1.classList.remove("hidden");
-                    p2.classList.add("hidden");
-                } else {
-                    p1.classList.add("hidden");
-                    p2.classList.remove("hidden");
-                }
-            }
-
-            function startLoveMeNot() {
-                isPlaying = true;
-                updatePlayIcons();
-
-                try {
-                    if (musicTimer) clearInterval(musicTimer);
-                    if (!initAudio()) return;
-
-                    var t = loveMeNotTrack;
-                    var stepMs = (60 / t.bpm / 4) * 1000;
-
-                    var tick = function () {
-                        try {
-                            if (!audioCtx || !masterGain || !isPlaying || audioCtx.state !== "running") return;
-                            var now = audioCtx.currentTime;
-                            var barStep = stepIndex % 16;
-                            var barIdx = Math.floor(stepIndex / 16) % t.chords.length;
-
-                            if (barStep === 0) {
-                                var chord = t.chords[barIdx];
-                                var cDur = (stepMs / 1000) * 15;
-                                for (var c = 0; c < chord.length; c++) {
-                                    var osc = audioCtx.createOscillator();
-                                    var g = audioCtx.createGain();
-                                    osc.type = "sine";
-                                    osc.frequency.setValueAtTime(chord[c], now);
-                                    g.gain.setValueAtTime(0.0001, now);
-                                    g.gain.linearRampToValueAtTime(0.042, now + 0.08);
-                                    g.gain.exponentialRampToValueAtTime(0.0001, now + cDur);
-                                    osc.connect(g);
-                                    g.connect(masterGain);
-                                    osc.start(now);
-                                    osc.stop(now + cDur + 0.04);
-                                }
-
-                                var bOsc = audioCtx.createOscillator();
-                                var bG = audioCtx.createGain();
-                                bOsc.type = "sine";
-                                bOsc.frequency.setValueAtTime(t.bass[barIdx], now);
-                                bG.gain.setValueAtTime(0.0001, now);
-                                bG.gain.linearRampToValueAtTime(0.1, now + 0.05);
-                                bG.gain.exponentialRampToValueAtTime(0.0001, now + cDur * 0.7);
-                                bOsc.connect(bG);
-                                bG.connect(masterGain);
-                                bOsc.start(now);
-                                bOsc.stop(now + cDur * 0.75);
-                            }
-
-                            var mel = t.melody[stepIndex % t.melody.length];
-                            if (mel > 0) {
-                                var mOsc = audioCtx.createOscillator();
-                                var mG = audioCtx.createGain();
-                                mOsc.type = t.wave;
-                                mOsc.frequency.setValueAtTime(mel, now);
-                                var mDur = (stepMs / 1000) * 2.6;
-                                mG.gain.setValueAtTime(0.0001, now);
-                                mG.gain.linearRampToValueAtTime(0.07, now + 0.03);
-                                mG.gain.exponentialRampToValueAtTime(0.0001, now + mDur);
-                                mOsc.connect(mG);
-                                mG.connect(masterGain);
-                                mOsc.start(now);
-                                mOsc.stop(now + mDur + 0.04);
-                            }
-
-                            stepIndex++;
-                        } catch (err) {}
-                    };
-
-                    tick();
-                    musicTimer = setInterval(tick, stepMs);
-                } catch (e) {}
-            }
-
-            function playChime() {
-                try {
-                    if (!initAudio() || !audioCtx) return;
-                    var notes = [587.33, 739.99, 880.00];
-                    for (var i = 0; i < notes.length; i++) {
-                        var osc = audioCtx.createOscillator();
-                        var g = audioCtx.createGain();
-                        osc.type = "sine";
-                        osc.frequency.setValueAtTime(notes[i], audioCtx.currentTime + i * 0.07);
-                        g.gain.setValueAtTime(0.001, audioCtx.currentTime + i * 0.07);
-                        g.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + i * 0.07 + 0.03);
-                        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + i * 0.07 + 0.35);
-                        osc.connect(g);
-                        g.connect(audioCtx.destination);
-                        osc.start(audioCtx.currentTime + i * 0.07);
-                        osc.stop(audioCtx.currentTime + i * 0.07 + 0.4);
-                    }
-                } catch (e) {}
-            }
-
-            // =================================================================
-            // 3. QUESTIONS & EXPRESSIVE CHARACTERS (ZERO EMOJIS)
-            // =================================================================
-            var chars = {
-                shy: '<svg class="cute-idle" width="76" height="76" viewBox="0 0 100 100" fill="none"><path d="M24 42 L20 18 L40 30 Z" fill="#ffffff" stroke="#802046" stroke-width="3" stroke-linejoin="round"/><path d="M76 42 L80 18 L60 30 Z" fill="#ffffff" stroke="#802046" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="28" width="60" height="48" rx="22" fill="#ffffff" stroke="#802046" stroke-width="3"/><circle cx="37" cy="50" r="4" fill="#4a1228"/><circle cx="63" cy="50" r="4" fill="#4a1228"/><ellipse cx="30" cy="57" rx="5" ry="2.8" fill="#ff85b3"/><ellipse cx="70" cy="57" rx="5" ry="2.8" fill="#ff85b3"/><path d="M46 57 Q50 60 54 57" stroke="#802046" stroke-width="2.5" stroke-linecap="round"/></svg>',
-                happy: '<svg class="cute-idle" width="76" height="76" viewBox="0 0 100 100" fill="none"><path d="M24 42 L20 18 L40 30 Z" fill="#ffffff" stroke="#802046" stroke-width="3" stroke-linejoin="round"/><path d="M76 42 L80 18 L60 30 Z" fill="#ffffff" stroke="#802046" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="28" width="60" height="48" rx="22" fill="#ffffff" stroke="#802046" stroke-width="3"/><path d="M32 50 Q37 44 42 50" stroke="#4a1228" stroke-width="3" stroke-linecap="round"/><path d="M58 50 Q63 44 68 50" stroke="#4a1228" stroke-width="3" stroke-linecap="round"/><ellipse cx="30" cy="57" rx="5.5" ry="3" fill="#ff66a3"/><ellipse cx="70" cy="57" rx="5.5" ry="3" fill="#ff66a3"/><path d="M44 56 Q50 63 56 56" stroke="#802046" stroke-width="2.5" stroke-linecap="round"/></svg>',
-                love: '<svg class="cute-idle" width="76" height="76" viewBox="0 0 100 100" fill="none"><path d="M24 42 L20 18 L40 30 Z" fill="#ffffff" stroke="#802046" stroke-width="3" stroke-linejoin="round"/><path d="M76 42 L80 18 L60 30 Z" fill="#ffffff" stroke="#802046" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="28" width="60" height="48" rx="22" fill="#ffffff" stroke="#802046" stroke-width="3"/><path d="M37 47 C35 44, 31 45, 31 48 C31 51, 37 54, 37 54 C37 54, 43 51, 43 48 C43 45, 39 44, 37 47 Z" fill="#ff2a7a"/><path d="M63 47 C61 44, 57 45, 57 48 C57 51, 63 54, 63 54 C63 54, 69 51, 69 48 C69 45, 65 44, 63 47 Z" fill="#ff2a7a"/><ellipse cx="30" cy="59" rx="5" ry="2.8" fill="#ff85b3"/><ellipse cx="70" cy="59" rx="5" ry="2.8" fill="#ff85b3"/><path d="M45 58 Q50 63 55 58" stroke="#802046" stroke-width="2.5" stroke-linecap="round"/></svg>'
-            };
-
-            var questions = [
-                { mood: "shy", title: "بتحبني؟", type: "yesno", yesText: "اكيد", noText: "لا" },
-                { mood: "happy", title: "تطلع معايا ديت؟", type: "yesno", yesText: "يلا بينا", noText: "لا" },
-                { mood: "love", title: "قد ايه بتحبني؟", type: "choice", options: ["قد الدنيا", "اكتر مما تتخيل"] },
-                { mood: "shy", title: "مين بيحب التاني اكتر؟", type: "choice", options: ["انا طبعا", "احنا الاتنين"] },
-                { mood: "happy", title: "نفضل سوا علطول؟", type: "yesno", yesText: "وعد", noText: "لا" },
-                { mood: "love", title: "تخليني ابوسك طول الوقت؟", type: "yesno", yesText: "موافق", noText: "لا" },
-                { mood: "happy", title: "جاهز للمفاجأة؟", type: "choice", options: ["جاهز جدا", "يلا بسرعة"] },
-                {
-                    mood: "love",
-                    title: "تختار ايه في الديت؟",
-                    type: "date_grid",
-                    options: ["عشاء رومانسي", "سهرة افلام", "قهوة وتمشية", "مفاجأة منك", "كل حاجة"],
-                    confirmText: "تأكيد"
-                }
-            ];
-
-            var qIndex = 0;
-            var dodgeCount = 0;
-            var chosenDate = [];
-
-            function showQuestion(idx) {
-                qIndex = idx;
-                dodgeCount = 0;
-                var q = questions[idx];
-
-                var charBox = document.getElementById("character-box");
-                var titleEl = document.getElementById("question-title");
-                var optBox = document.getElementById("options-container");
-
-                if (charBox) charBox.innerHTML = chars[q.mood] || chars.shy;
-                if (titleEl) titleEl.textContent = q.title;
-                if (!optBox) return;
-                optBox.innerHTML = "";
-
-                if (q.type === "yesno") {
-                    var row = document.createElement("div");
-                    row.className = "yesno-row";
-
-                    var yesBtn = document.createElement("button");
-                    yesBtn.type = "button";
-                    yesBtn.className = "btn-primary";
-                    yesBtn.style.width = "auto";
-                    yesBtn.style.padding = "14px 32px";
-                    yesBtn.textContent = q.yesText;
-                    yesBtn.onclick = function () {
-                        playChime();
-                        advanceQuestion();
-                    };
-
-                    var noBtn = document.createElement("button");
-                    noBtn.type = "button";
-                    noBtn.className = "btn-no";
-                    noBtn.textContent = q.noText;
-
-                    var evade = function (e) {
-                        if (e && e.preventDefault) e.preventDefault();
-                        dodgeCount++;
-                        var scaleUp = Math.min(1 + dodgeCount * 0.14, 1.55);
-                        yesBtn.style.transform = "scale(" + scaleUp + ")";
-
-                        if (dodgeCount >= 3) {
-                            noBtn.textContent = "اكيد";
-                            noBtn.style.transform = "translate(0, 0) scale(1)";
-                            noBtn.style.background = "#ff4d8d";
-                            noBtn.style.color = "#ffffff";
-                            noBtn.onclick = function () {
-                                playChime();
-                                advanceQuestion();
-                            };
-                        } else {
-                            var rx = (Math.random() > 0.5 ? 1 : -1) * (35 + Math.random() * 45);
-                            var ry = (Math.random() > 0.5 ? 1 : -1) * (15 + Math.random() * 25);
-                            noBtn.style.transform = "translate(" + rx + "px, " + ry + "px)";
-                        }
-                    };
-
-                    noBtn.onmouseenter = evade;
-                    noBtn.onclick = evade;
-
-                    row.appendChild(yesBtn);
-                    row.appendChild(noBtn);
-                    optBox.appendChild(row);
-                } else if (q.type === "choice") {
-                    var col = document.createElement("div");
-                    col.className = "stack-col";
-                    for (var i = 0; i < q.options.length; i++) {
-                        (function (label) {
-                            var btn = document.createElement("button");
-                            btn.type = "button";
-                            btn.className = "btn-option";
-                            btn.textContent = label;
-                            btn.onclick = function () {
-                                playChime();
-                                advanceQuestion();
-                            };
-                            col.appendChild(btn);
-                        })(q.options[i]);
-                    }
-                    optBox.appendChild(col);
-                } else if (q.type === "date_grid") {
-                    chosenDate = [];
-                    var grid = document.createElement("div");
-                    grid.className = "date-grid";
-
-                    var confirmBtn = document.createElement("button");
-                    confirmBtn.type = "button";
-                    confirmBtn.className = "btn-primary";
-                    confirmBtn.disabled = true;
-                    confirmBtn.textContent = q.confirmText;
-
-                    var regularOpts = ["عشاء رومانسي", "سهرة افلام", "قهوة وتمشية", "مفاجأة منك"];
-                    var btnMap = {};
-
-                    function refreshConfirm() {
-                        var hasAny = false;
-                        for (var k in btnMap) {
-                            if (btnMap[k].classList.contains("selected")) hasAny = true;
-                        }
-                        confirmBtn.disabled = !hasAny;
-                    }
-
-                    for (var j = 0; j < q.options.length; j++) {
-                        (function (optName) {
-                            var btn = document.createElement("button");
-                            btn.type = "button";
-                            var isAll = optName === "كل حاجة";
-                            btn.className = "btn-option" + (isAll ? " span-2" : "");
-                            btn.textContent = optName;
-                            btnMap[optName] = btn;
-
-                            btn.onclick = function () {
-                                if (isAll) {
-                                    var turnOn = !btn.classList.contains("selected");
-                                    for (var m = 0; m < q.options.length; m++) {
-                                        if (turnOn) btnMap[q.options[m]].classList.add("selected");
-                                        else btnMap[q.options[m]].classList.remove("selected");
-                                    }
-                                } else {
-                                    btn.classList.toggle("selected");
-                                    var allOn = true;
-                                    for (var r = 0; r < regularOpts.length; r++) {
-                                        if (!btnMap[regularOpts[r]].classList.contains("selected")) {
-                                            allOn = false;
-                                        }
-                                    }
-                                    if (allOn) btnMap["كل حاجة"].classList.add("selected");
-                                    else btnMap["كل حاجة"].classList.remove("selected");
-                                }
-                                refreshConfirm();
-                            };
-
-                            grid.appendChild(btn);
-                        })(q.options[j]);
-                    }
-
-
-                    confirmBtn.onclick = function () {
-                        if (btnMap["كل حاجة"] && btnMap["كل حاجة"].classList.contains("selected")) {
-                            chosenDate = ["كل حاجة"];
-                        } else {
-                            chosenDate = [];
-                            for (var r2 = 0; r2 < regularOpts.length; r2++) {
-                                if (btnMap[regularOpts[r2]].classList.contains("selected")) {
-                                    chosenDate.push(regularOpts[r2]);
-                                }
-                            }
-                        }
-                        playChime();
-                        burstHearts();
-                        showFinal();
-                    };
-
-                    optBox.appendChild(grid);
-                    optBox.appendChild(confirmBtn);
-                }
-            }
-
-            function advanceQuestion() {
-                burstHearts();
-                if (qIndex + 1 < questions.length) {
-                    showQuestion(qIndex + 1);
-                }
-            }
-
-            function showFinal() {
-                var qc = document.getElementById("question-card");
-                var fc = document.getElementById("final-card");
-                var pill = document.getElementById("date-summary-pill");
-                if (pill) {
-                    pill.textContent = chosenDate.length ? "الديت: " + chosenDate.join(" + ") : "";
-                    if (!chosenDate.length) pill.classList.add("hidden");
-                    else pill.classList.remove("hidden");
-                }
-                if (qc) qc.classList.add("hidden");
-                if (fc) fc.classList.remove("hidden");
-            }
-
-            // =================================================================
-            // 4. HEART BURSTS & FLOATING POLLEN
-            // =================================================================
-            var heartSvg = '<svg width="26" height="26" viewBox="0 0 100 100"><path d="M50 88 C20 66, 8 46, 8 32 C8 18, 20 10, 31 10 C40 10, 47 15, 50 22 C53 15, 60 10, 69 10 C80 10, 92 18, 92 32 C92 46, 80 66, 50 88 Z" fill="#ff2a7a"/></svg>';
-
-            function burstHearts() {
-                try {
-                    var card = document.querySelector(".interactive-card:not(.hidden)");
-                    var rect = card ? card.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
-                    var cx = rect.left + rect.width / 2;
-                    var cy = rect.top + rect.height / 2;
-                    for (var i = 0; i < 7; i++) {
-                        var h = document.createElement("div");
-                        h.className = "burst-heart decorative-layer";
-                        h.innerHTML = heartSvg;
-                        h.style.left = (cx + (Math.random() * 120 - 60)) + "px";
-                        h.style.top = (cy + (Math.random() * 40 - 20)) + "px";
-                        h.style.setProperty("--bx", (Math.random() * 120 - 60) + "px");
-                        h.style.animationDelay = (i * 0.06) + "s";
-                        document.body.appendChild(h);
-                        (function (el) {
-                            setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2000);
-                        })(h);
-                    }
-                } catch (e) {}
-            }
-
-            var activePollen = 0;
-            setInterval(function () {
-                try {
-                    if (document.hidden || activePollen > 14) return;
-                    var p = document.createElement("div");
-                    var size = 5 + Math.random() * 7;
-                    var dur = 5 + Math.random() * 4;
-                    p.className = "glow-pollen decorative-layer";
-                    p.style.width = size + "px";
-                    p.style.height = size + "px";
-                    p.style.left = (Math.random() * 96 + 2) + "%";
-                    p.style.animationDuration = dur + "s";
-                    p.style.setProperty("--drift", (Math.random() * 80 - 40) + "px");
-                    document.body.appendChild(p);
-                    activePollen++;
-                    setTimeout(function () {
-                        if (p.parentNode) p.parentNode.removeChild(p);
-                        activePollen--;
-                    }, dur * 1000 + 100);
-                } catch (e) {}
-            }, 700);
-
-            // =================================================================
-            // 5. SCREEN FLOW: GIFT -> KISS -> QUESTIONS -> FINAL
-            // =================================================================
-            var giftScreen = document.getElementById("gift-screen");
-            var questionsScreen = document.getElementById("questions-screen");
-            var kissOverlay = document.getElementById("kiss-overlay");
-            var garden = document.getElementById("glow-garden");
-            var busy = false;
-
-            function playKiss(done) {
-                if (!kissOverlay) { if (done) done(); return; }
-                kissOverlay.classList.add("active");
-                setTimeout(function () {
-                    if (done) done();
-                    setTimeout(function () {
-                        kissOverlay.classList.remove("active");
-                        busy = false;
-                    }, 300);
-                }, 1700);
-            }
-
-            var openBtn = document.getElementById("open-gift-btn");
-            if (openBtn) {
-                openBtn.onclick = function () {
-                    if (busy) return;
-                    busy = true;
-                    playChime();
-                    if (garden) garden.classList.add("bloom-big");
-                    playKiss(function () {
-                        if (giftScreen) giftScreen.classList.add("hidden");
-                        if (questionsScreen) questionsScreen.classList.remove("hidden");
-                        showQuestion(0);
-                    });
-                };
-            }
-
-            var kissBtn = document.getElementById("send-kiss-btn");
-     
+<body>
+<div class="wrap">
+<header><h1>Song Web</h1></header>
+<main id="app"></main>
+<div class="ad" id="ad"></div>
+</div>
+<script>
+/* ===== الإعدادات ===== */
+const CFG = {
+  API_KEY: "AIzaSyAmYDKAJRR-5sL8W70ERfIxq8G515dWMWY",          // من Firebase: Project settings > Web API Key
+  PROJECT_ID: "song-4af21",       // من Firebase: Project ID
+  ADMIN_EMAIL: "modtyemad75@gmail.com",      // الإيميل اللي هتعمله في Firebase Authentication
+  ADMIN_HASH: "db2dcf6d2ca47a0af826f91953152eadc23a7715ce9a0d30fc09cd1d1d36b5ad",
+  TS_KEY: "",           // Cloudflare Turnstile Site Key
+  ADS_CLIENT: "", ADS_SLOT: "",
+  WAIT: 8
+};
+/* ===================== */
+const $ = (t, a = {}, k = []) => { const e = document.createElement(t); for (const x in a) x === "text" ? e.textContent = a[x] : x.startsWith("on") ? e[x] = a[x] : e.setAttribute(x, a[x]); [].concat(k).forEach(c => e.append(c)); return e; };
+const safe = u => /^https?:\/\//i.test(u || "") ? u : "";
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join("");
+const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} } };
+const PL = {
+  yt: ["يوتيوب", "▶️", "#e11d1d", ["اشتراك", "إعجاب", "مشاهدة فيديو", "تفعيل الجرس", "تعليق"]],
+  tt: ["تيك توك", "🎵", "#111827", ["متابعة", "إعجاب", "مشاهدة"]],
+  tw: ["تويتش", "👾", "#7c3aed", ["متابعة", "مشاهدة بث"]],
+  dc: ["ديسكورد", "💬", "#5865f2", ["دخول سيرفر", "إضافة بوت"]],
+  ki: ["كيك", "🟢", "#16a34a", ["متابعة", "مشاهدة بث"]],
+  x: ["X / تويتر", "✖️", "#0f172a", ["متابعة", "إعجاب", "ريتويت"]],
+  ig: ["إنستغرام", "📸", "#d62976", ["متابعة", "إعجاب"]],
+  tg: ["تيليجرام", "✈️", "#0ea5e9", ["انضمام قناة", "انضمام جروب"]],
+  fb: ["فيسبوك", "👍", "#1877f2", ["متابعة صفحة", "إعجاب"]],
+  sn: ["سناب شات", "👻", "#ca9a00", ["إضافة حساب"]],
+  gg: ["جوجل", "🔍", "#ea8600", ["تقييم مكان", "زيارة موقع"]],
+  web: ["موقع", "🌐", "#0b7285", ["زيارة صفحة"]]
+};
+const app = document.getElementById("app");
+const SL = { yt: "youtube", tt: "tiktok", tw: "twitch", dc: "discord", ki: "kick", x: "x", ig: "instagram", tg: "telegram", fb: "facebook", sn: "snapchat", gg: "google", web: "googlechrome" };
+const gate = () => new Promise(res => {
+  if (!CFG.TS_KEY) return res();
+  const w = $("div"); app.replaceChildren($("div", { class: "box", style: "text-align:center" }, [$("p", { text: "تحقق سريع قبل الدخول" }), w]));
+  const go = () => window.turnstile.render(w, { sitekey: CFG.TS_KEY, callback: () => res() });
+  if (window.turnstile) go(); else { const sc = $("script", { src: "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit", async: "" }); sc.onload = go; document.head.append(sc); }
+});
+const BASE = "https://firestore.googleapis.com/v1/projects/" + CFG.PROJECT_ID + "/databases/(default)/documents";
+let TOK = sessionStorage.getItem("sw_tok") || "";
+const API = async (p, o = {}, auth) => {
+  const h = { "Content-Type": "application/json" }; if (auth && TOK) h.Authorization = "Bearer " + TOK;
+  const r = await fetch(BASE + p + (p.includes("?") ? "&" : "?") + "key=" + CFG.API_KEY, { ...o, headers: h });
+  if (!r.ok) throw new Error(r.status); return r.json();
+};
+const toF = o => ({ fields: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "number" ? { integerValue: String(v) } : { stringValue: String(v) }])) });
+const fromF = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, v.integerValue !== undefined ? Number(v.integerValue) : v.stringValue]));
+const ev = (k, l, p = "") => { if (CFG.API_KEY) fetch(BASE + "/events?key=" + CFG.API_KEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(toF({ k, l, p, ts: Date.now() })) }).catch(() => {}); };
+async function listAll(c) { let out = [], t = ""; for (let i = 0; i < 6; i++) { const r = await API("/" + c + "?pageSize=1000" + (t ? "&pageToken=" + t : ""), {}, 1); out.push(...(r.documents || []).map(d => ({ id: d.name.split("/").pop(), ...fromF(d) }))); t = r.nextPageToken; if (!t) break; } return out; }
+
+if (CFG.ADS_CLIENT) {
+  document.head.append($("script", { async: "", src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + CFG.ADS_CLIENT, crossorigin: "anonymous" }));
+  if (CFG.ADS_SLOT) { document.getElementById("ad").append($("ins", { class: "adsbygoogle", style: "display:block", "data-ad-client": CFG.ADS_CLIENT, "data-ad-slot": CFG.ADS_SLOT, "data-ad-format": "auto", "data-full-width-responsive": "true" })); try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {} }
+}
+const msg = t => app.replaceChildren($("div", { class: "box", text: t }));
+
+/* ---- الزائر ---- */
+async function locker(code) {
+  if (!CFG.API_KEY) return msg("الموقع غير مُعد بعد.");
+  await gate();
+  let d;
+  try { d = fromF(await API("/links/" + code)); d.a = JSON.parse(d.a); } catch { return msg("الرابط غير موجود."); }
+  const t0 = Date.now(); ev("view", code);
+  const done = new Set(), timers = {};
+  const draw = () => {
+    const n = d.a.length, c = done.size, cur = d.a.findIndex((_, i) => !done.has(i));
+    const steps = $("div", { class: "stp" }, d.a.flatMap((_, i) => {
+      const dot = $("span", { class: "dot" + (done.has(i) ? " ok" : i === cur ? " cur" : ""), text: done.has(i) ? "✓" : String(i + 1) });
+      return i ? [$("i", { class: "ln" + (done.has(i - 1) ? " ok" : "") }), dot] : [dot];
+    }));
+    const list = d.a.map((t, i) => {
+      const P = PL[t.p] || PL.web, ok = done.has(i), isCur = i === cur, lock = !ok && !isCur;
+      const btn = $("button", { class: "tb" + (ok ? " ok" : lock ? " lock" : ""), text: ok ? "✅ تمت" : lock ? "🔒 مغلق" : "انتقل للمهمة", style: isCur ? "background:" + P[2] : "" });
+      if (!isCur) btn.disabled = true;
+      else btn.onclick = () => {
+        if (timers[i]) return; window.open(safe(t.u), "_blank", "noopener");
+        let s = CFG.WAIT; btn.textContent = "جاري التحقق… " + s;
+        timers[i] = setInterval(() => { s--; if (s > 0) { btn.textContent = "جاري التحقق… " + s; return; } clearInterval(timers[i]); done.add(i); ev("task", code, t.p); draw(); }, 1000);
+      };
+      return $("div", { class: "tk" + (isCur ? " cur" : ok ? " ok" : ""), style: "--c:" + P[2] }, [
+        $("span", { class: "ic", style: "background:" + P[2] }, [ok ? "✓" : $("img", { src: "https://cdn.simpleicons.org/" + (SL[t.p] || "googlechrome") + "/white", width: 26, height: 26, alt: "" })]),
+        $("div", { class: "tx" }, [$("small", { text: "المهمة " + (i + 1) }), $("b", { text: P[0] + " — " + (P[3][t.a] || "") }), $("em", { text: ok ? "تم تنفيذها بنجاح" : "نفّذ الخطوة ثم ارجع للموقع" })]),
+        btn]);
+    });
+    const un = $("button", { class: "ub", text: c < n ? "🔒 أكمل المهام لفتح الرابط" : "🔓 فتح الرابط الآن" });
+    if (c < n) un.disabled = true;
+    else un.onclick = () => { const el = Date.now() - t0; ev("unlock", code); if (el < n * CFG.WAIT * 800) ev("bypass", code); location.href = safe(d.d); };
+    app.replaceChildren($("div", { class: "lkr" }, [
+      $("div", { style: "text-align:center" }, [$("span", { class: "pill", text: "🎵 Song Web" })]),
+      $("h2", { class: "lt", text: "أكمل المهام لفتح" }),
+      $("p", { class: "ls", text: d.t || "" }),
+      steps, ...list, un
+    ]));
+  };
+  draw();
+}
+
+/* ---- الأدمن ---- */
+function admin() {
+  if (!CFG.API_KEY || !CFG.ADMIN_EMAIL) return msg("ضع API_KEY و PROJECT_ID و ADMIN_EMAIL في الملف أولًا.");
+  if (TOK) return panel("home");
+  const pw = $("input", { type: "password", placeholder: "كلمة السر" }), m = $("p", { class: "note" });
+  app.replaceChildren($("div", { class: "box" }, [$("h2", { text: "دخول الأدمن" }), pw, $("button", { class: "btn", text: "دخول", onclick: async () => {
+    if (await sha(pw.value) !== CFG.ADMIN_HASH) return m.textContent = "كلمة السر غير صحيحة.";
+    try {
+      const r = await (await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + CFG.API_KEY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: CFG.ADMIN_EMAIL, password: pw.value, returnSecureToken: true }) })).json();
+      if (!r.idToken) throw 0; TOK = r.idToken; sessionStorage.setItem("sw_tok", TOK); panel("home");
+    } catch { m.textContent = "فشل الدخول: تأكد من حساب Firebase."; }
+  } }), m]));
+}
+async function panel(tab, range = 0) {
+  const T = (k, t) => $("button", { class: "btn" + (tab === k ? "" : " w"), text: t, onclick: () => panel(k) });
+  const body = $("div", {}, [$("p", { class: "note", text: "جاري التحميل…" })]);
+  app.replaceChildren($("div", { class: "tabs" }, [T("home", "الرئيسية"), T("links", "الروابط"), T("set", "الإعدادات")]), body);
+  if (tab === "set") return body.replaceChildren(settings());
+  let LK, EV; try { [LK, EV] = await Promise.all([listAll("links"), listAll("events")]); } catch { TOK = ""; sessionStorage.removeItem("sw_tok"); return admin(); }
+  body.replaceChildren(tab === "home" ? home(LK, EV, range) : links(LK, EV));
+}
+const rpm = () => Number(LS.get("sw_rpm", 0)) || 0;
+function home(LK, EV, range) {
+  const since = range ? Date.now() - range * 864e5 : 0, E = EV.filter(e => e.ts >= since);
+  const c = k => E.filter(e => e.k === k).length, v = c("view"), u = c("unlock"), t = c("task"), b = c("bypass");
+  const S = (l, x, col) => $("div", { class: "st", style: "--c:" + col }, [$("b", { text: String(x) }), $("span", { text: l })]);
+  const R = (l, d) => $("button", { class: "btn sm" + (range === d ? "" : " w"), text: l, onclick: () => panel("home", d) });
+  const pl = Object.keys(PL).map(k => [k, E.filter(e => e.k === "task" && e.p === k).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  return $("div", {}, [
+    $("div", { class: "row" }, [R("اليوم", 1), R("7 أيام", 7), R("30 يوم", 30), R("الكل", 0)]),
+    $("div", { class: "grid", style: "margin-top:12px" }, [
+      S("👁 المشاهدات", v, "#2563eb"), S("🔓 فتح الروابط", u, "#16a34a"), S("✅ مهام مكتملة", t, "#7c3aed"), S("⚠️ تخطي مشبوه", b, "#dc2626"),
+      S("📈 نسبة التحويل", (v ? Math.round(u / v * 100) : 0) + "%", "#ea8600"), S("💰 أرباح تقديرية $", (v * rpm() / 1000).toFixed(2), "#0b7285"),
+      S("🔗 عدد الروابط", LK.length, "#d62976"), S("👥 إجمالي المشاهدات", EV.filter(e => e.k === "view").length, "#5865f2")]),
+    $("div", { class: "box" }, [$("h2", { text: "أكثر المنصات تنفيذًا" }), ...(pl.length ? pl.map(([k, n]) => $("div", { class: "item row", style: "justify-content:space-between" }, [$("span", { text: PL[k][1] + " " + PL[k][0] }), $("b", { text: String(n) })])) : [$("p", { class: "note", text: "لا بيانات بعد." })])])
+  ]);
+}
+function links(LK, EV) {
+  const wrap = $("div"), title = $("input", { placeholder: "عنوان الرابط" }), dest = $("input", { placeholder: "رابط الوجهة https://…", style: "direction:ltr;text-align:left" }), tasks = $("div"), res = $("div");
+  const add = () => {
+    const sp = $("select", {}, Object.entries(PL).map(([k, v]) => $("option", { value: k, text: v[1] + " " + v[0] }))), sa = $("select"), u = $("input", { placeholder: "رابط المهمة https://…", style: "direction:ltr;text-align:left" });
+    const fill = () => sa.replaceChildren(...PL[sp.value][3].map((a, i) => $("option", { value: i, text: a }))); sp.onchange = fill; fill();
+    const row = $("div", { class: "item" }, [sp, sa, u, $("button", { class: "btn w sm", text: "حذف", onclick: () => row.remove() })]); row._g = () => ({ p: sp.value, a: Number(sa.value), u: u.value.trim() }); tasks.append(row);
+  }; add();
+  const mk = $("button", { class: "btn g", text: "إنشاء الرابط", onclick: async () => {
+    const a = [...tasks.children].map(r => r._g()).filter(t => safe(t.u));
+    if (!safe(dest.value.trim()) || !a.length) return res.replaceChildren($("p", { class: "note", text: "أدخل وجهة ومهمة صحيحة (https://)." }));
+    const A = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789", code = Array.from(crypto.getRandomValues(new Uint8Array(6)), x => A[x % A.length]).join("");
+    try { await API("/links/" + code, { method: "PATCH", body: JSON.stringify(toF({ t: title.value.trim() || "المهام", d: dest.value.trim(), a: JSON.stringify(a), ts: Date.now() })) }, 1); } catch { return res.replaceChildren($("p", { text: "فشل الحفظ. راجع قواعد Firebase." })); }
+    const l = location.origin + location.pathname + "#/" + code;
+    res.replaceChildren($("div", { class: "box" }, [$("b", { text: "✅ الرابط جاهز" }), $("div", { class: "url", text: l }), $("button", { class: "btn", text: "نسخ", onclick: () => navigator.clipboard.writeText(l) })]));
+  } });
+  const list = LK.sort((a, b) => b.ts - a.ts).map(x => { const l = location.origin + location.pathname + "#/" + x.id; return $("div", { class: "item" }, [
+    $("b", { text: x.t }), $("div", { class: "url", text: l }), $("div", { class: "note", text: "👁 " + EV.filter(e => e.k === "view" && e.l === x.id).length + "  🔓 " + EV.filter(e => e.k === "unlock" && e.l === x.id).length + "  ⚠️ " + EV.filter(e => e.k === "bypass" && e.l === x.id).length }),
+    $("div", { class: "row" }, [$("button", { class: "btn sm", text: "نسخ", onclick: () => navigator.clipboard.writeText(l) }), $("button", { class: "btn r sm", text: "حذف", onclick: async () => { if (confirm("حذف الرابط؟")) { await API("/links/" + x.id, { method: "DELETE" }, 1); panel("links"); } } })])]); });
+  wrap.append($("div", { class: "box" }, [$("h2", { text: "رابط جديد" }), title, dest, $("h2", { text: "المهام" }), tasks, $("button", { class: "btn w", text: "+ إضافة مهمة", onclick: add }), mk]), res, $("div", { class: "box" }, [$("h2", { text: "روابطك (" + LK.length + ")" }), ...(list.length ? list : [$("p", { class: "note", text: "لا توجد روابط." })])]));
+  return wrap;
+}
+function settings() {
+  const r = $("input", { type: "number", step: "0.1", placeholder: "RPM بالدولار لكل 1000 مشاهدة", value: rpm() || "" });
+  return $("div", {}, [
+    $("div", { class: "box" }, [$("h2", { text: "💰 الأرباح" }), $("p", { class: "note", text: "الرقم الحقيقي في AdSense. هنا تقدير = المشاهدات × RPM ÷ 1000." }), r,
+      $("button", { class: "btn", text: "حفظ RPM", onclick: () => LS.set("sw_rpm", Number(r.value) || 0) }),
+      $("a", { class: "btn w", href: "https://adsense.google.com/", target: "_blank", rel: "noopener", text: "فتح AdSense" })]),
+    $("div", { class: "box" }, [$("h2", { text: "📢 الإعلانات" }), $("p", { text: CFG.ADS_CLIENT ? "مفعّلة" : "غير مفعّلة — ضع ADS_CLIENT و ADS_SLOT." }), $("p", { class: "note", text: "في AdSense: Blocking controls ← Sensitive categories ← امنع كل الفئات." })]),
+    $("button", { class: "btn r", text: "تسجيل الخروج", onclick: () => { TOK = ""; sessionStorage.removeItem("sw_tok"); location.hash = "#/"; admin(); } })
+  ]);
+}
+function route() {
+  const h = location.hash;
+  if (h === "#/admin") admin(); else if (/^#\/[A-Za-z0-9]{6}$/.test(h)) locker(h.slice(2));
+  else msg("افتح رابط المهام اللي وصلك.");
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", route); route();
+</script>
+</body>
+</html>
