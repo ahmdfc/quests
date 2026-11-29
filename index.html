@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Song Web</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎵%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="description" content="أفضل مكان لسكربتات روبلوكس">
+<meta property="og:site_name" content="Song Web">
+<meta property="og:title" content="Song Web">
+<meta property="og:description" content="أفضل مكان لسكربتات روبلوكس">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ahmdfc.github.io/quests/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#d4a82f">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -180,10 +189,14 @@ body.adm header,body.adm #sand{display:none}
 .a-sw button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}
 .a-sw button.on{border-color:var(--tx)}
 body.dk .ub,body.dk .ub[disabled]{background:linear-gradient(180deg,#ffd84d 0%,#f5b800 55%,#d99a00 100%);color:#2a1c00;border:1px solid #ffe082;text-shadow:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 6px rgba(120,70,0,.35),0 6px 22px rgba(245,184,0,.3)}
+body.dk{background:#000}
+#sand::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 120% 70% at 50% 30%,rgba(212,168,47,.15),transparent 70%),radial-gradient(ellipse 120% 60% at 50% 100%,rgba(212,168,47,.09),transparent 70%)}
+#ld{flex-direction:column;gap:22px}
+#ld img{border-radius:20px}
 </style>
 </head>
 <body>
-<div id="ld"><i></i></div>
+<div id="ld"><img src="logo.png" width="84" height="84" alt=""><i></i></div>
 <div id="sand"><i></i><i></i><i></i></div>
 <div class="wrap">
 <header><h1>Song Web</h1></header>
@@ -220,6 +233,7 @@ const PL = {
   gg: ["جوجل", "🔍", "#ea8600", ["تقييم مكان", "زيارة موقع"]],
   web: ["موقع", "🌐", "#0b7285", ["زيارة صفحة"]]
 };
+const PICK = ["yt", "tt", "dc", "ig"];
 const app = document.getElementById("app");
 const SL = { yt: "youtube", tt: "tiktok", tw: "twitch", dc: "discord", ki: "kick", x: "x", ig: "instagram", tg: "telegram", fb: "facebook", sn: "snapchat", gg: "google", web: "googlechrome" };
 const gate = () => new Promise(res => {
@@ -389,8 +403,8 @@ function links() {
 function pick(cb) {
   const open = new Set(); let all = false;
   const m = $("div", { class: "a-md" }), o = overlay(m, 1);
-  const r = () => m.replaceChildren($("div", { class: "a-row" }, [$("b", { text: "اختر المهمة" }), $("button", { class: "a-tab", style: "flex:none", text: all ? "طي الكل" : "توسيع الكل", onclick: () => { all = !all; Object.keys(PL).forEach(k => all ? open.add(k) : open.delete(k)); r(); } }), $("button", { class: "a-ic s", text: "✕", onclick: () => o.remove() })]),
-    ...Object.entries(PL).map(([k, P]) => $("div", {}, [$("button", { class: "a-acc" + (open.has(k) ? " on" : ""), text: P[0] + (open.has(k) ? "  ▴" : "  ▾"), onclick: () => { open.has(k) ? open.delete(k) : open.add(k); r(); } }),
+  const r = () => m.replaceChildren($("div", { class: "a-row" }, [$("b", { text: "اختر المهمة" }), $("button", { class: "a-tab", style: "flex:none", text: all ? "طي الكل" : "توسيع الكل", onclick: () => { all = !all; PICK.forEach(k => all ? open.add(k) : open.delete(k)); r(); } }), $("button", { class: "a-ic s", text: "✕", onclick: () => o.remove() })]),
+    ...PICK.map(k => [k, PL[k]]).map(([k, P]) => $("div", {}, [$("button", { class: "a-acc" + (open.has(k) ? " on" : ""), text: P[0] + (open.has(k) ? "  ▴" : "  ▾"), onclick: () => { open.has(k) ? open.delete(k) : open.add(k); r(); } }),
       ...(open.has(k) ? [$("div", { class: "a-ab" }, P[3].map((n, ai) => $("button", { class: "a-pick s", style: "background:" + P[2], text: n, onclick: () => { o.remove(); cb({ p: k, a: ai }); } })))] : [])])));
   r();
 }
