@@ -111,10 +111,33 @@ body.dk .ub.rdy{animation:pulse 1.6s ease infinite}
 .exc b{display:block;font-size:15px;line-height:1.4}
 .exc small{display:block;color:#8fa6d6;font-size:12px;margin-top:4px}
 .ft2{text-align:right;direction:ltr;color:#7f93bf;font-size:13px;margin:28px 0 0}
+.wrap{position:relative;z-index:1}
+#sand{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+body.dk #sand{display:block}
+#sand i{position:absolute;left:0;top:calc(var(--t)*-1);width:calc(100% + var(--t));height:calc(100% + var(--t));background-size:var(--t) var(--t);animation:drift linear infinite;will-change:transform}
+@keyframes drift{to{transform:translate(calc(var(--t)*-1),var(--t))}}
+#sand i:nth-child(1){--t:160px;animation-duration:260s;background-image:radial-gradient(circle at 12% 22%,rgba(232,190,90,.55) 0 1px,transparent 1.6px),radial-gradient(circle at 63% 41%,rgba(232,190,90,.4) 0 1px,transparent 1.5px),radial-gradient(circle at 88% 77%,rgba(232,190,90,.5) 0 1.2px,transparent 1.8px),radial-gradient(circle at 37% 90%,rgba(232,190,90,.35) 0 1px,transparent 1.5px)}
+#sand i:nth-child(2){--t:240px;animation-duration:340s;background-image:radial-gradient(circle at 25% 60%,rgba(212,168,47,.5) 0 1.4px,transparent 2px),radial-gradient(circle at 78% 18%,rgba(212,168,47,.4) 0 1.2px,transparent 1.8px),radial-gradient(circle at 52% 85%,rgba(212,168,47,.35) 0 1px,transparent 1.6px)}
+#sand i:nth-child(3){--t:110px;animation-duration:200s;background-image:radial-gradient(circle at 30% 30%,rgba(255,224,130,.35) 0 .8px,transparent 1.3px),radial-gradient(circle at 75% 70%,rgba(255,224,130,.3) 0 .8px,transparent 1.3px)}
+body.dk{background:radial-gradient(ellipse at 50% 0,rgba(212,168,47,.13),transparent 55%),#000 fixed;color:#f3ead2}
+.ttl{color:#f6e7b4;-webkit-text-fill-color:#f6e7b4;text-shadow:0 2px 20px rgba(212,168,47,.35)}
+.pn{background:#0a0a0a;border:1px solid rgba(212,168,47,.3);box-shadow:0 12px 34px rgba(0,0,0,.7),inset 0 0 40px rgba(212,168,47,.04)}
+.pt,.pr{color:#c2aa6a}.sts{color:#b59b57}
+.pbar{background:#1a1608;border:1px solid rgba(212,168,47,.25)}
+.pbar i{background:linear-gradient(180deg,#f7e08a,#c99a22 55%,#7a560f)}
+body.dk .ub,body.dk .ub[disabled]{background:linear-gradient(180deg,#f8e496 0%,#dcb23c 40%,#a87b17 75%,#5e420a 100%);color:#1a1203;border:1px solid #f3d26b;text-shadow:0 1px 0 rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -4px 8px rgba(0,0,0,.45),0 6px 20px rgba(212,168,47,.25)}
+#ld{background:#000}
+#ld i{border-color:#2a2108;border-top-color:#e0b64a}
+.exh{color:#f6e7b4}
+.exc{background:#0b0b0b;border:1px solid rgba(212,168,47,.28);color:#f3ead2}
+.exc img,.exi{background:#17130a}
+.exc small{color:#a8914f}
+.ft2{color:#8a7a4d}
 </style>
 </head>
 <body>
 <div id="ld"><i></i></div>
+<div id="sand"><i></i><i></i><i></i></div>
 <div class="wrap">
 <header><h1>Song Web</h1></header>
 <main id="app"></main>
